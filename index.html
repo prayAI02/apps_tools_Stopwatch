@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculator | Jimin</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Inter, Arial;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .calc {
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      width: 320px;
+    }
+
+    .screen {
+      width: 100%;
+      height: 60px;
+      background: #222;
+      color: #fff;
+      font-size: 2rem;
+      text-align: right;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 18px 0;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #e4e7ec;
+      transition: 0.15s;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    .op {
+      background: #2a4d8f;
+      color: #fff;
+    }
+
+    .ac {
+      background: #d9534f;
+      color: #fff;
+    }
+
+    .eq {
+      background: #28a745;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="calc">
+  <div class="screen" id="screen">0</div>
+
+  <div class="grid">
+    <button class="ac">AC</button>
+    <button class="op">÷</button>
+    <button class="op">×</button>
+    <button class="op">-</button>
+
+    <button>7</button>
+    <button>8</button>
+    <button>9</button>
+    <button class="op">+</button>
+
+    <button>4</button>
+    <button>5</button>
+    <button>6</button>
+    <button class="eq">=</button>
+
+    <button>1</button>
+    <button>2</button>
+    <button>3</button>
+    <button>0</button>
+  </div>
+</div>
+
+<script>
+  const screen = document.getElementById("screen");
+  let current = "";
+  let operator = null;
+  let previous = "";
+
+  function updateScreen(value) {
+    screen.textContent = value;
+  }
+
+  document.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const value = btn.textContent;
+
+      if (value === "AC") {
+        current = "";
+        previous = "";
+        operator = null;
+        updateScreen("0");
+        return;
+      }
+
+      if (value === "=") {
+        if (previous && current && operator) {
+          const a = parseFloat(previous);
+          const b = parseFloat(current);
+
+          let result = 0;
+          if (operator === "+") result = a + b;
+          if (operator === "-") result = a - b;
+          if (operator === "×") result = a * b;
+          if (operator === "÷") result = b !== 0 ? a / b : "Err";
+
+          updateScreen(result);
+          previous = result;
+          current = "";
+          operator = null;
+        }
+        return;
+      }
+
+      if (["+", "-", "×", "÷"].includes(value)) {
+        if (current) {
+          previous = current;
+          current = "";
+        }
+        operator = value;
+        return;
+      }
+
+      current += value;
+      updateScreen(current);
+    });
+  });
+</script>
+
+</body>
+</html>
