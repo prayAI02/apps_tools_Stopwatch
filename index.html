@@ -3,52 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calculator | Jimin</title>
+  <title>Stopwatch | Jimin</title>
   <style>
     body {
       margin: 0;
       font-family: Inter, Arial;
       background: #f5f7fa;
+      color: #222;
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100vh;
+      flex-direction: column;
     }
 
-    .calc {
-      background: #fff;
-      padding: 20px;
-      border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-      width: 320px;
+    h1 {
+      margin-bottom: 20px;
+      color: #2a4d8f;
     }
 
-    .screen {
-      width: 100%;
-      height: 60px;
-      background: #222;
-      color: #fff;
-      font-size: 2rem;
-      text-align: right;
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      overflow: hidden;
+    .timer {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 20px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    .buttons {
+      display: flex;
+      gap: 12px;
     }
 
     button {
-      padding: 18px 0;
-      font-size: 1.2rem;
+      padding: 10px 20px;
+      font-size: 1rem;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       cursor: pointer;
-      background: #e4e7ec;
+      background: #2a4d8f;
+      color: white;
       transition: 0.15s;
     }
 
@@ -56,104 +48,60 @@
       opacity: 0.85;
     }
 
-    .op {
-      background: #2a4d8f;
-      color: #fff;
-    }
-
-    .ac {
-      background: #d9534f;
-      color: #fff;
-    }
-
-    .eq {
-      background: #28a745;
-      color: #fff;
+    .reset {
+      background: #777;
     }
   </style>
 </head>
 <body>
 
-<div class="calc">
-  <div class="screen" id="screen">0</div>
+  <h1>⏱ Stopwatch</h1>
+  <div class="timer" id="display">00:00.00</div>
 
-  <div class="grid">
-    <button class="ac">AC</button>
-    <button class="op">÷</button>
-    <button class="op">×</button>
-    <button class="op">-</button>
-
-    <button>7</button>
-    <button>8</button>
-    <button>9</button>
-    <button class="op">+</button>
-
-    <button>4</button>
-    <button>5</button>
-    <button>6</button>
-    <button class="eq">=</button>
-
-    <button>1</button>
-    <button>2</button>
-    <button>3</button>
-    <button>0</button>
+  <div class="buttons">
+    <button id="startStop">Start</button>
+    <button class="reset" id="resetBtn">Reset</button>
   </div>
-</div>
 
 <script>
-  const screen = document.getElementById("screen");
-  let current = "";
-  let operator = null;
-  let previous = "";
+  let startTime = 0;
+  let elapsed = 0;
+  let interval = null;
+  let running = false;
 
-  function updateScreen(value) {
-    screen.textContent = value;
+  function update() {
+    const now = Date.now();
+    const diff = now - startTime + elapsed;
+
+    const minutes = String(Math.floor(diff / 60000)).padStart(2, "0");
+    const seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    const ms = String(Math.floor((diff % 1000) / 10)).padStart(2, "0");
+
+    document.getElementById("display").textContent = `${minutes}:${seconds}.${ms}`;
   }
 
-  document.querySelectorAll("button").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const value = btn.textContent;
+  document.getElementById("startStop").onclick = function () {
+    if (!running) {
+      running = true;
+      startTime = Date.now();
+      interval = setInterval(update, 10);
+      this.textContent = "Stop";
+    } else {
+      running = false;
+      elapsed += Date.now() - startTime;
+      clearInterval(interval);
+      this.textContent = "Start";
+    }
+  };
 
-      if (value === "AC") {
-        current = "";
-        previous = "";
-        operator = null;
-        updateScreen("0");
-        return;
-      }
-
-      if (value === "=") {
-        if (previous && current && operator) {
-          const a = parseFloat(previous);
-          const b = parseFloat(current);
-
-          let result = 0;
-          if (operator === "+") result = a + b;
-          if (operator === "-") result = a - b;
-          if (operator === "×") result = a * b;
-          if (operator === "÷") result = b !== 0 ? a / b : "Err";
-
-          updateScreen(result);
-          previous = result;
-          current = "";
-          operator = null;
-        }
-        return;
-      }
-
-      if (["+", "-", "×", "÷"].includes(value)) {
-        if (current) {
-          previous = current;
-          current = "";
-        }
-        operator = value;
-        return;
-      }
-
-      current += value;
-      updateScreen(current);
-    });
-  });
+  document.getElementById("resetBtn").onclick = function () {
+    running = false;
+    clearInterval(interval);
+    startTime = 0;
+    elapsed = 0;
+    document.getElementById("startStop").textContent = "Start";
+    document.getElementById("display").textContent = "00:00.00";
+  };
 </script>
 
 </body>
